@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/simulations", "/simulations.html", "/simulations/*", "/projects/*"],
+  "include": ["/simulations", "/simulations.html", "/simulations/*", "/simulation-platform", "/simulation-platform/*", "/projects/*"],
   "exclude": []
 }

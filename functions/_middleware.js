@@ -60,6 +60,15 @@ export async function onRequest(context) {
     return noStore(preview);
   }
 
+  // The simulation platform shell (/simulation-platform/) is open to every signed-in member. It holds no
+  // simulator itself: each engine it starts is fetched from /projects/<sim>/ and so passes the per-simulator
+  // check below.
+  if (url.pathname === '/simulation-platform' || url.pathname.startsWith('/simulation-platform/')) {
+    const status = token ? await ask(token, 'member_status', {}, (a) => typeof a === 'string' && a !== 'signed-out') : null;
+    if (typeof status === 'string' && status !== 'signed-out') return noStore(await context.next(), { 'X-Robots-Tag': 'noindex' });
+    return new Response(null, { status: 302, headers: { Location: '/simulations', 'Cache-Control': 'no-store' } });
+  }
+
   const m = /^\/projects\/([a-z0-9-]+)(\/|$)/.exec(url.pathname);
   const sim = m ? m[1] : '';
   const open = token && sim ? await ask(token, 'sim_can_open', { sim }, (a) => a === true) : false;
