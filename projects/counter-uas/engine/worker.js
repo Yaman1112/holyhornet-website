@@ -4,7 +4,7 @@
  * postMessage; hhcuas.browser answers them with the same engine calls the FastAPI server makes.
  * Nothing is sent to any server.
  *
- * in : {type:"init"} | {type:"req", id, method, path, body} | {type:"live_open", sid, params} | {type:"live_stop", sid}
+ * in : {type:"init"} | {type:"req", id, method, path, body} | {type:"live_open", sid, params} | {type:"live_pause"|"live_resume"|"live_stop", sid}
  * out: {type:"status", text} | {type:"ready", info} | {type:"res", id, status, ctype, body, filename} | {type:"error", id?, text}
  *      | {type:"progress", job, p} | {type:"live", sid, data} | {type:"live_end", sid}
  */
@@ -37,6 +37,7 @@ async function init() {
     const info = JSON.parse(await py.runPythonAsync(`
 import os, sys, json
 os.environ["CUAS_DATA_DIR"] = "/home/pyodide/cuas_data"
+os.environ["CUAS_DOCS_DIR"] = "/home/pyodide/cuas_docs"
 sys.path.insert(0, "/home/pyodide")
 import hhcuas.browser as _b
 json.dumps(_b.boot())
@@ -63,18 +64,29 @@ function handle(m) {
   }
 }
 
+let livePaused = false;
+
+function liveEnd(sid, finish) {
+  liveSid = null;
+  livePaused = false;
+  if (finish) {
+    try { const end = bridge.live_finish(); if (end != null) post({ type: "live", sid, data: end }); } catch (e) { post({ type: "live", sid, data: JSON.stringify({ type: "error", error: errText(e) }) }); }
+  }
+  post({ type: "live_end", sid });
+}
+
 function liveStep(sid) {
-  if (liveSid !== sid) return;
+  if (liveSid !== sid || livePaused) return;
   try {
     const msg = bridge.live_step();
-    if (msg == null) { liveSid = null; post({ type: "live_end", sid }); return; }
+    if (msg == null) { liveEnd(sid, false); return; }
     post({ type: "live", sid, data: msg });
-    // yield to the event loop so stop messages and other requests get in between frames
+    if (JSON.parse(msg).type === "end") { liveEnd(sid, false); return; }
+    // yield to the event loop so control messages and other requests get in between frames
     setTimeout(() => { queue = queue.then(() => liveStep(sid)); }, 0);
   } catch (e) {
-    liveSid = null;
     post({ type: "live", sid, data: JSON.stringify({ type: "error", error: errText(e) }) });
-    post({ type: "live_end", sid });
+    liveEnd(sid, false);
   }
 }
 
@@ -88,13 +100,18 @@ self.onmessage = (ev) => {
       post({ type: "live", sid: m.sid, data: start });
       if (JSON.parse(start).type === "error") { post({ type: "live_end", sid: m.sid }); return; }
       liveSid = m.sid;
+      livePaused = false;
       liveStep(m.sid);
     } catch (e) {
       post({ type: "live", sid: m.sid, data: JSON.stringify({ type: "error", error: errText(e) }) });
       post({ type: "live_end", sid: m.sid });
     }
   });
-  else if (m.type === "live_stop") queue = queue.then(() => {
-    if (liveSid === m.sid) { liveSid = null; bridge.live_close(); post({ type: "live_end", sid: m.sid }); }
+  else if (m.type === "live_pause") queue = queue.then(() => {
+    if (liveSid === m.sid && !livePaused) { livePaused = true; post({ type: "live", sid: m.sid, data: JSON.stringify({ type: "state", state: "paused" }) }); }
   });
+  else if (m.type === "live_resume") queue = queue.then(() => {
+    if (liveSid === m.sid && livePaused) { livePaused = false; post({ type: "live", sid: m.sid, data: JSON.stringify({ type: "state", state: "running" }) }); liveStep(m.sid); }
+  });
+  else if (m.type === "live_stop") queue = queue.then(() => { if (liveSid === m.sid) liveEnd(m.sid, true); });
 };
