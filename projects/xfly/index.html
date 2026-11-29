@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X-Fly Control Center · Holy Hornet</title>
+<meta name="description" content="Research software for a 12 g Bluetooth flapping-wing aircraft: a simulation that runs in the browser, a hardware inventory with confidence levels, and a Windows ground station. All results simulated.">
+<meta name="robots" content="noindex">
+<script>try{var t=localStorage.getItem('hh-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Source+Sans+3:wght@400;600;700&family=Barlow:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="back" href="/simulations">&larr; Simulations</a>
+  <span class="word">Holy Hornet · X-Fly</span>
+  <nav aria-label="Sections">
+    <a href="#simulation">Simulation</a><a href="#hardware">Hardware</a><a href="#app">Desktop app</a><a href="#limits">Limits</a>
+  </nav>
+  <button class="btn small" id="theme" type="button" aria-pressed="false">Light theme</button>
+</div></header>
+
+<main id="main">
+<section class="hero"><div class="wrap">
+  <span class="eyebrow">Ornithopter research · Bluetooth · Ground station</span>
+  <h1>X-Fly Control Center</h1>
+  <p class="lede">Research software for a BionicBird X-Fly, a 12&nbsp;g flapping-wing aircraft controlled over Bluetooth Low Energy. This page runs the project's flight simulation in your browser and shows what is known about the hardware and what is not. The software has not yet connected to the aircraft.</p>
+  <ul class="pills">
+    <li class="pill sim">All results on this page: simulated</li>
+    <li class="pill" id="pill-fidelity">Fidelity: educational</li>
+    <li class="pill lock">Real aircraft control: locked</li>
+    <li class="pill" id="pill-version">Version &mdash;</li>
+  </ul>
+</div></section>
+
+<section class="sec" id="status"><div class="wrap">
+  <h2>Where the project stands</h2>
+  <p class="intro">Built on 29 November 2026. Each line says how far the evidence goes.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Part</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>Flight simulation</td><td>Built. Deterministic. Runs here and in the desktop application from the same Python code.</td></tr>
+      <tr><td>Bluetooth scanner, GATT discovery, notification log</td><td>Built, read-only. Tested with stand-in devices; the scanner has also run on a PC's Bluetooth adapter. Not yet run against the aircraft. Not available in the browser.</td></tr>
+      <tr><td>Radio protocol</td><td>Unknown. Nothing has been captured, so nothing is documented.</td></tr>
+      <tr><td>Flight control</td><td>Simulation only. Sending commands to the aircraft is disabled in code.</td></tr>
+      <tr><td>Hardware inventory</td><td>Facts taken from the manufacturer's manual and product page. The processor, radio chip and connector pinout are unknown.</td></tr>
+      <tr><td>Firmware</td><td>Desk research only. Nothing extracted, changed or flashed.</td></tr>
+      <tr><td>Vision</td><td>Tracker and advisory interface built. No detector or video input installed.</td></tr>
+      <tr><td>Tests</td><td>89 automated tests pass. None needs a radio or the aircraft.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="sec" id="simulation"><div class="wrap">
+  <h2>Simulation <span class="simtag">SIMULATED</span></h2>
+  <p class="intro" id="fidelity-note">A wingbeat-averaged point-mass model. Mass, span, wing loading, maximum flapping frequency, maximum thrust and battery ratings are from the manual. The aerodynamics, steering response and electrical power are assumed.</p>
+  <div class="card">
+    <div class="controls">
+      <label class="field">Scenario
+        <select id="scenario" disabled><option>Loading</option></select>
+      </label>
+      <label class="field">Tail notch (1 fast, 4 slow)
+        <select id="notch" disabled></select>
+      </label>
+      <button class="btn main" id="run" type="button" disabled>Run scenario</button>
+    </div>
+    <p class="status" id="engine-status" role="status" aria-live="polite">Starting the engine. The first load downloads the Python runtime (about 10 MB).</p>
+    <p id="scenario-desc" class="intro" style="margin:6px 0 0"></p>
+    <div class="stats" id="stats" aria-live="polite"></div>
+    <div class="charts">
+      <div class="chart"><h3>Height [m]</h3><canvas id="c-z" role="img" aria-label="Height against time"></canvas></div>
+      <div class="chart"><h3>Airspeed [m/s]</h3><canvas id="c-v" role="img" aria-label="Airspeed against time"></canvas></div>
+      <div class="chart track"><h3>Ground track [m east, m north]</h3><canvas id="c-track" role="img" aria-label="Ground track, east against north"></canvas></div>
+      <div class="chart"><h3>Flapping frequency [Hz]</h3><canvas id="c-f" role="img" aria-label="Flapping frequency against time"></canvas></div>
+      <div class="chart"><h3>State of charge [%]</h3><canvas id="c-soc" role="img" aria-label="Battery state of charge against time"></canvas></div>
+    </div>
+  </div>
+
+  <h3 style="margin:28px 0 10px">Level-flight trim by tail notch <span class="simtag">SIMULATED</span></h3>
+  <p class="intro" style="margin-top:0">The aircraft's tail is set by hand to one of four notches, which sets its flying speed. These are the model's closed-form trim points. The manual gives about 10&nbsp;min of normal flight; the model was not fitted to that figure.</p>
+  <div class="tablewrap"><table id="trim">
+    <thead><tr><th class="num">Notch</th><th class="num">Airspeed [m/s]</th><th class="num">Throttle [%]</th><th class="num">Flapping [Hz]</th><th class="num">Lift / drag</th><th class="num">Current [A]</th><th class="num">Endurance [min]</th></tr></thead>
+    <tbody><tr><td colspan="7">Waiting for the engine.</td></tr></tbody>
+  </table></div>
+
+  <h3 style="margin:28px 0 10px">Where each model number comes from</h3>
+  <div class="tablewrap"><table id="params">
+    <thead><tr><th>Parameter</th><th class="num">Value (SI)</th><th>Source</th><th>Note</th></tr></thead>
+    <tbody><tr><td colspan="4">Waiting for the engine.</td></tr></tbody>
+  </table></div>
+</div></section>
+
+<section class="sec" id="hardware"><div class="wrap">
+  <h2>Hardware inventory</h2>
+  <p class="intro">Every entry has a confidence level and a source. Verified means stated by the manufacturer in the cited document; it does not yet mean measured on the aircraft. Unknown entries carry no value on purpose.</p>
+  <div class="controls">
+    <label class="field">Show
+      <select id="inv-filter"><option value="All">All</option><option>VERIFIED</option><option>LIKELY</option><option>UNKNOWN</option></select>
+    </label>
+    <p class="status" id="inv-count"></p>
+  </div>
+  <div class="tablewrap"><table id="inventory">
+    <thead><tr><th>Category</th><th>Item</th><th>Value</th><th>Confidence</th><th>Source</th><th>Notes</th></tr></thead>
+    <tbody><tr><td colspan="6">Loading.</td></tr></tbody>
+  </table></div>
+</div></section>
+
+<section class="sec" id="app"><div class="wrap">
+  <h2>The desktop application</h2>
+  <p class="intro">The Windows ground station (Python, PySide6) adds what a browser cannot do: Bluetooth scanning, read-only GATT discovery and logging. It is not offered for download here. The pictures below are of the application showing simulated data; no aircraft was connected.</p>
+  <div class="shots">
+    <figure><img src="shots/1_dashboard.png" width="1280" height="820" loading="lazy" alt="Dashboard with cards for connection, battery, signal strength and operating mode; unmeasured values are shown as dashes"><figcaption>Dashboard. Unmeasured values are dashes, not zeros.</figcaption></figure>
+    <figure><img src="shots/3_flight_control.png" width="1280" height="820" loading="lazy" alt="Flight control tab with a notice that real aircraft control is locked and the six conditions for unlocking it"><figcaption>Flight control. The controls drive the simulator only.</figcaption></figure>
+    <figure><img src="shots/5_simulation.png" width="1280" height="820" loading="lazy" alt="Simulation tab with charts of height, airspeed, flapping frequency and bank angle and a circular ground track"><figcaption>Simulation. A right turn at half steering.</figcaption></figure>
+    <figure><img src="shots/6_engineering.png" width="1280" height="820" loading="lazy" alt="Engineering tab with the hardware inventory table and the simulation parameter sources"><figcaption>Engineering. Inventory and parameter sources.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="sec" id="limits"><div class="wrap">
+  <h2>Limits and safety</h2>
+  <div class="cols" style="margin-top:16px">
+    <div class="card">
+      <h3>What the model leaves out</h3>
+      <ul class="plain">
+        <li>Body motion at wingbeat frequency, pitch dynamics and angle of attack.</li>
+        <li>Lift produced by the flapping itself.</li>
+        <li>The real steering mechanism (wing distortion); steering is a commanded bank angle.</li>
+        <li>The aircraft's own straight-flight and anti-stall assistance.</li>
+        <li>Wind, gusts and ground effect.</li>
+        <li>Any comparison with measured flight. There are no measurements yet.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>How the software is constrained</h3>
+      <ul class="plain">
+        <li>Three modes kept apart: simulation, read-only hardware, real control.</li>
+        <li>Real control is switched off by a constant in the code, not a setting, and no command encoder exists.</li>
+        <li>Towards the aircraft the software only listens and reads. It does not pair, and it does not write to characteristics.</li>
+        <li>No firmware change, hardware modification or control test happens without the owner's explicit approval.</li>
+        <li>This is a research tool. It is not affiliated with or endorsed by the aircraft's manufacturer.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">© 2026 Holy Hornet UAV Systems &amp; Consultancy · X-Fly Control Center <span id="foot-version"></span> · All results simulated; nothing flown under this software.</div></footer>
+<script src="app.js"></script>
+</body>
+</html>

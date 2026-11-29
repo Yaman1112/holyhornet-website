@@ -280,6 +280,22 @@
 @keyframes ig-go{from{offset-distance:0%}to{offset-distance:100%}}
 @media (prefers-reduced-motion:reduce){.ig .k1,.ig .k2,.ig .k3{animation:none;offset-distance:50%}}
 .ao{background:#0d1014}
+.xf{background:#1d211f}
+.xf .gd{stroke:#efb446;stroke-opacity:.07;stroke-width:1;fill:none}
+.xf .body{fill:#ebe7dd}
+.xf .wing{fill:#efb446;fill-opacity:.22;stroke:#efb446;stroke-width:1.5;stroke-linejoin:round;transform-box:view-box;animation:xf-flap .5s ease-in-out infinite alternate}
+.xf .wl{transform-origin:150px 100px}.xf .wr{transform-origin:170px 100px}
+.xf .wr{animation-name:xf-flap-r}
+.xf .tail{fill:none;stroke:#ebe7dd;stroke-width:2;stroke-linecap:round}
+.xf .ble{fill:none;stroke:#8fc3d6;stroke-width:1.5;stroke-linecap:round;animation:xf-ble 2.4s ease-out infinite}
+.xf .b2{animation-delay:.5s}.xf .b3{animation-delay:1s}
+.xf .pc{fill:#232825;stroke:#8fc3d6;stroke-width:1.5}
+.xf .lbl,.xf .st{fill:#a9b0a8;font:600 8px/1 var(--sans);letter-spacing:.08em}
+.xf .st{fill:#ef7d68}
+@keyframes xf-flap{from{transform:scaleY(1)}to{transform:scaleY(-.55)}}
+@keyframes xf-flap-r{from{transform:scaleY(1)}to{transform:scaleY(-.55)}}
+@keyframes xf-ble{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.xf .wing,.xf .ble{animation:none}.xf .ble{opacity:1}}
 .ao .gd{stroke:#4cc2ff;stroke-opacity:.06;stroke-width:1;fill:none}
 .ao .ln{stroke:#2a323d;stroke-width:3;fill:none}
 .ao .pg{stroke:#3ecf8e;stroke-width:3;fill:none;stroke-dasharray:232;stroke-dashoffset:232;animation:ao-run 7s ease-in-out infinite}
@@ -758,6 +774,31 @@
       <ul class="facts"><li>Readiness derived from evidence and independent approvals</li><li>Verified against PX4 SITL, ROS 2 and PostgreSQL</li><li>Also available as a Windows desktop app</li></ul>
       <div class="actions">
         <a class="btn main" href="/projects/aeros-ops/">Open the platform</a>
+      </div>
+    </div>
+  </article>
+  <article class="feature">
+    <a class="fig xf" href="/projects/xfly/" aria-label="Open X-Fly Control Center, the ornithopter research page">
+      <span class="live-tag">Try it live</span>
+      <svg viewBox="0 0 320 210" role="img" aria-label="Animation: a small flapping-wing aircraft seen from the front, with a Bluetooth link drawn to a computer on the ground">
+        <path class="gd" d="M0 42H320M0 84H320M0 126H320M0 168H320M64 0V210M128 0V210M192 0V210M256 0V210"/>
+        <path class="wing wl" d="M150 100 C120 62 82 52 44 70 C78 76 112 92 150 104z"/>
+        <path class="wing wr" d="M170 100 C200 62 238 52 276 70 C242 76 208 92 170 104z"/>
+        <ellipse class="body" cx="160" cy="102" rx="11" ry="7"/>
+        <path class="tail" d="M160 109v10M152 121h16"/>
+        <path class="ble b1" d="M150 150a14 14 0 0 1 20 0"/><path class="ble b2" d="M144 142a23 23 0 0 1 32 0"/><path class="ble b3" d="M138 134a32 32 0 0 1 44 0"/>
+        <rect class="pc" x="144" y="158" width="32" height="20" rx="3"/><path class="tail" d="M138 182h44"/>
+        <text class="lbl" x="14" y="24">SCAN · READ · SIMULATE</text>
+        <text class="st" x="306" y="24" text-anchor="end">CONTROL LOCKED</text>
+      </svg>
+    </a>
+    <div class="pbody">
+      <span class="tag">Ornithopter research · Bluetooth · Ground station</span>
+      <h2>X-Fly Control Center: research software for a 12 g flapping-wing aircraft</h2>
+      <p>A research platform built around a BionicBird X-Fly, a flapping-wing aircraft flown over Bluetooth Low Energy. The page runs the project's flight simulation in your browser, from the same Python code as the desktop application: hand launch, level cruise, turns, power-off glide and a battery endurance run, with the trim point for each of the aircraft's four tail settings. It also shows the hardware inventory, where every entry carries a confidence level and a source and the unknowns are listed as unknown. The Windows ground station adds read-only Bluetooth scanning and logging. The model is educational fidelity: mass, span, thrust and battery figures are from the manual and the aerodynamics are assumed. The software has not yet connected to the aircraft, its radio protocol is undocumented, and sending it commands is disabled in code. All results are simulated.</p>
+      <ul class="facts"><li>Six scenarios, deterministic</li><li>30 verified hardware facts, 10 unknowns</li><li>Real aircraft control locked</li></ul>
+      <div class="actions">
+        <a class="btn main" href="/projects/xfly/">Open the page</a>
       </div>
     </div>
   </article>

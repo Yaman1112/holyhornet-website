@@ -1,0 +1,17 @@
+{
+ "files": [
+  "xfly/__init__.py",
+  "xfly/safety/__init__.py",
+  "xfly/safety/modes.py",
+  "xfly/safety/watchdog.py",
+  "xfly/flight_control/__init__.py",
+  "xfly/flight_control/commands.py",
+  "xfly/flight_control/controllers.py",
+  "xfly/flight_control/response.py",
+  "xfly/simulation/__init__.py",
+  "xfly/simulation/model.py",
+  "xfly/simulation/params.py",
+  "xfly/simulation/scenarios.py",
+  "bridge.py"
+ ]
+}

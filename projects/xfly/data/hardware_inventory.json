@@ -1,0 +1,60 @@
+{
+  "schema": "xfly.hardware_inventory/1",
+  "aircraft": "BionicBird X-Fly (XTIM SAS, Marseille)",
+  "sources": {
+    "MANUAL": "Official manual 'Manual_X-FLY_EN.pdf', v2 07-07-2025, https://www.bionicbird.com/world/wp-content/uploads/sites/2/2024/11/Manual_X-FLY_EN.pdf",
+    "PRODUCT_PAGE": "Manufacturer product page 'Main specs' table, https://www.bionicbird.com/world/x-fly_details-2/ (read 2026-11-29)",
+    "INFERENCE": "Engineering inference from MANUAL/PRODUCT_PAGE statements; not confirmed on the hardware"
+  },
+  "items": [
+    {"id": "airframe.mass", "category": "Airframe", "item": "Flying mass", "value": "12.2 g ('less than 13 g')", "confidence": "VERIFIED", "source": "MANUAL p.1, p.3", "notes": "Product page rounds to 12 g. Weigh the owner's aircraft with battery to confirm."},
+    {"id": "airframe.span", "category": "Airframe", "item": "Wingspan", "value": "380 mm", "confidence": "VERIFIED", "source": "MANUAL p.1"},
+    {"id": "airframe.length", "category": "Airframe", "item": "Length", "value": "20 cm", "confidence": "VERIFIED", "source": "MANUAL p.3"},
+    {"id": "airframe.wing_loading", "category": "Airframe", "item": "Wing loading", "value": "3.7 g/dm2", "confidence": "VERIFIED", "source": "MANUAL p.1, p.4"},
+    {"id": "airframe.tail", "category": "Airframe", "item": "Tail", "value": "Manually adjustable, 4 notches; sets flying speed. Not actuated.", "confidence": "VERIFIED", "source": "MANUAL p.31"},
+    {"id": "airframe.trim", "category": "Airframe", "item": "Roll trim", "value": "Sliding ballast on each wing", "confidence": "VERIFIED", "source": "MANUAL p.34"},
+
+    {"id": "propulsion.motor", "category": "Propulsion", "item": "Main motor", "value": "Custom micro coreless motor, 1.6 W; 53,000 rpm no load, 35,000 rpm full load", "confidence": "VERIFIED", "source": "MANUAL p.1, p.4", "notes": "Product page says 'Coreless diameter 6 mm, 1.5 W'. Winding resistance, voltage constant and part number are UNKNOWN."},
+    {"id": "propulsion.gear", "category": "Propulsion", "item": "Reduction and flapping mechanism", "value": "Integrated micro speed reducer; symmetric flapping mechanism (patented)", "confidence": "VERIFIED", "source": "MANUAL p.1", "notes": "Ratio not stated. 35,000 rpm at 18 Hz would imply about 32:1; that is arithmetic on two manual figures, not a specification."},
+    {"id": "propulsion.flap", "category": "Propulsion", "item": "Flapping", "value": "Max 18 Hz, amplitude 45 deg, max wing thrust 11 g", "confidence": "VERIFIED", "source": "MANUAL p.4", "notes": "Product page says 20 Hz. Whether 45 deg is peak-to-peak or half-amplitude is not stated."},
+    {"id": "propulsion.driver", "category": "Propulsion", "item": "Main motor driver", "value": null, "confidence": "UNKNOWN", "source": null, "notes": "Brushed (coreless) motor, so probably a single MOSFET or small H-bridge under PWM. Identify from board photos."},
+
+    {"id": "actuation.steering", "category": "Actuation", "item": "Steering", "value": "Wing distortion (patented): the rear of each wing clips to a small sphere on the steering mechanism", "confidence": "VERIFIED", "source": "MANUAL p.1, p.10"},
+    {"id": "actuation.steering_motor", "category": "Actuation", "item": "Steering actuator", "value": "Coreless motor, diameter 4 mm, 0.25 W", "confidence": "VERIFIED", "source": "PRODUCT_PAGE", "notes": "Not mentioned in the manual. Whether it has position feedback (a servo) or is driven open-loop is UNKNOWN."},
+    {"id": "actuation.controls", "category": "Actuation", "item": "Control channels", "value": "Two: power (altitude) and steering", "confidence": "VERIFIED", "source": "MANUAL p.3"},
+
+    {"id": "power.battery", "category": "Power", "item": "Battery", "value": "Removable 1S Li-Po, 3.7 V, 58 mAh, 20 C / 1100 mA, on a card with gold contacts", "confidence": "VERIFIED", "source": "MANUAL p.3, p.6, p.24", "notes": "Product page says 60 mAh."},
+    {"id": "power.protection", "category": "Power", "item": "Battery protection", "value": "Short-circuit, overcharge and complete-discharge protection", "confidence": "VERIFIED", "source": "MANUAL p.2", "notes": "Whether the protection is on the battery card or the main board is UNKNOWN."},
+    {"id": "power.charger", "category": "Power", "item": "Charger", "value": "External USB charger with a slot for the battery card; 13 min charge", "confidence": "VERIFIED", "source": "MANUAL p.4, p.24", "notes": "Charge current not stated. 58 mAh in 13 min implies roughly 4-5 C; inference only."},
+    {"id": "power.rail", "category": "Power", "item": "Logic supply rail", "value": null, "confidence": "UNKNOWN", "source": null, "notes": "Likely a regulated rail below the cell voltage, but no figure exists. Measure only with the owner's approval."},
+
+    {"id": "radio.standard", "category": "Radio", "item": "Radio link", "value": "Bluetooth Low Energy; 'Bluetooth 5.2' / 'Bluetooth 5 (Bluetooth Smart)'; FCC Part 15.247", "confidence": "VERIFIED", "source": "MANUAL p.2, p.4, p.36"},
+    {"id": "radio.fcc", "category": "Radio", "item": "FCC ID", "value": "2BF73-X-FLY", "confidence": "VERIFIED", "source": "MANUAL p.36", "notes": "The filing's internal photos and test report are the best public lead for the chipset. The FCC mirror sites refused automated access on 2026-11-29; open them in a browser."},
+    {"id": "radio.range", "category": "Radio", "item": "Stated control range", "value": "150 m", "confidence": "VERIFIED", "source": "MANUAL p.2, p.4", "notes": "Manufacturer's claim for a phone. Range from this PC's adapter is unmeasured."},
+    {"id": "radio.soc", "category": "Radio", "item": "Bluetooth chipset / SoC", "value": null, "confidence": "UNKNOWN", "source": null, "notes": "No public statement found. A single BLE SoC that is also the main MCU is LIKELY at this mass, but unconfirmed."},
+    {"id": "radio.antenna", "category": "Radio", "item": "Antenna", "value": null, "confidence": "UNKNOWN", "source": null},
+    {"id": "radio.gatt", "category": "Radio", "item": "GATT services and characteristics", "value": null, "confidence": "UNKNOWN", "source": null, "notes": "Not yet captured. Run 'python -m xfly.communication gatt <address>'."},
+    {"id": "radio.pairing", "category": "Radio", "item": "Pairing / bonding / encryption", "value": null, "confidence": "UNKNOWN", "source": null, "notes": "Manual describes automatic recognition by the app with no PIN step, which suggests no passkey; unconfirmed."},
+    {"id": "radio.multi", "category": "Radio", "item": "Identity", "value": "Each aircraft is recognised by its serial number; several can be stored in the app", "confidence": "VERIFIED", "source": "MANUAL p.2"},
+
+    {"id": "compute.mcu", "category": "Processing", "item": "Microcontroller", "value": null, "confidence": "UNKNOWN", "source": null, "notes": "The manual says only 'the CPU'. Do not assume ESP32, STM32, PX4 or ArduPilot."},
+    {"id": "compute.firmware_update", "category": "Processing", "item": "Firmware update", "value": "Wireless (OTA) from The Flying App, for the aircraft and its modules", "confidence": "VERIFIED", "source": "MANUAL p.2; PRODUCT_PAGE", "notes": "Image format, signing, bootloader and recovery behaviour are UNKNOWN."},
+    {"id": "compute.debug", "category": "Processing", "item": "Debug / programming interface (SWD, JTAG, UART, test pads)", "value": null, "confidence": "UNKNOWN", "source": null},
+
+    {"id": "sensors.imu", "category": "Sensors", "item": "Inertial sensors", "value": "'6-axis Gyro / G-sensor'", "confidence": "VERIFIED", "source": "PRODUCT_PAGE", "notes": "Manual p.2 says 'custom developed sensors and algorithms'. Part number, ranges and sample rate are UNKNOWN."},
+    {"id": "sensors.assist", "category": "Sensors", "item": "Onboard assistance functions", "value": "Automatic straight flight and anti-stall; each can be switched off and scaled from the app", "confidence": "VERIFIED", "source": "MANUAL p.2, p.30, p.33"},
+    {"id": "sensors.telemetry", "category": "Sensors", "item": "Data reported to the app", "value": "Battery level (percentage) and Bluetooth signal strength", "confidence": "VERIFIED", "source": "MANUAL p.3, p.32", "notes": "Whether IMU data, flapping frequency or anything else is sent over the link is UNKNOWN."},
+    {"id": "sensors.other", "category": "Sensors", "item": "Barometer, magnetometer, airspeed, GNSS, camera", "value": "None stated", "confidence": "UNKNOWN", "source": null, "notes": "Absence from the documentation is not proof of absence on the board."},
+
+    {"id": "expansion.connector", "category": "Expansion", "item": "Expansion connector", "value": "Ribbon (flex) connector with a locking latch on the main board; cable inserted gold side up", "confidence": "VERIFIED", "source": "MANUAL p.2, p.16, p.18"},
+    {"id": "expansion.modules", "category": "Expansion", "item": "Official modules", "value": "LED module and buzzer module, mounted in the head, stackable (LED plugs onto the buzzer), configured from the app", "confidence": "VERIFIED", "source": "MANUAL p.16-p.21"},
+    {"id": "expansion.pinout", "category": "Expansion", "item": "Connector pin count, pitch, pinout, voltages, bus type", "value": null, "confidence": "UNKNOWN", "source": null, "notes": "Stackable, app-configurable modules suggest a shared bus, but nothing is documented. No connection may be made to it until it is characterised and the owner approves."},
+
+    {"id": "indicators.led", "category": "Indicators", "item": "Status LED", "value": "Blue LED: flashing when not connected, steady when connected to the app", "confidence": "VERIFIED", "source": "MANUAL p.25"},
+    {"id": "indicators.switch", "category": "Indicators", "item": "Power switch", "value": "On/off switch ('Switch X-Fly ON')", "confidence": "VERIFIED", "source": "MANUAL p.25"},
+
+    {"id": "behaviour.link_loss", "category": "Behaviour", "item": "Out-of-range behaviour", "value": "Reconnects immediately when back in range", "confidence": "VERIFIED", "source": "MANUAL p.32", "notes": "What the motor does while the link is down (cut, hold, glide) is UNKNOWN and is the first thing to measure on the bench."},
+    {"id": "behaviour.emergency", "category": "Behaviour", "item": "Emergency landing", "value": "App button, held down: anti-stall off, full right turn, maximum throttle", "confidence": "VERIFIED", "source": "MANUAL p.29"},
+    {"id": "behaviour.glide", "category": "Behaviour", "item": "Glide", "value": "With throttle cut, a glide button holds a straight glide; steering remains available", "confidence": "VERIFIED", "source": "MANUAL p.1, p.30"}
+  ]
+}
